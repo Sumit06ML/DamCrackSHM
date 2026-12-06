@@ -1,0 +1,14 @@
+build/
+uploads/
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/*.csv
+*.db
+*.exe
+*.dll
+*.obj
+__pycache__/
+.vscode/
+web/latest_*.jpg
+output_shm.jpg

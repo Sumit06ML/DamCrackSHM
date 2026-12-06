@@ -1,0 +1,1715 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>DamCrackSHM — AI Structural Health Monitoring</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f4f8ff;
+      --surface: rgba(255,255,255,.88);
+      --surface-solid: #fff;
+      --surface-soft: #edf4ff;
+      --ink: #0b1f4b;
+      --muted: #60728f;
+      --muted-2: #8797ae;
+      --line: #d7e4f5;
+      --line-strong: #bfd2ed;
+      --blue: #1e5eff;
+      --blue-2: #4386ff;
+      --sky: #38bdf8;
+      --cyan: #00a9c7;
+      --safe: #15834d;
+      --hairline: #aa7a00;
+      --moderate: #c35a10;
+      --severe: #cf293b;
+      --shadow: 0 15px 40px rgba(37, 85, 151, .09);
+      --radius: 18px;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --page: #08142b;
+      --surface: rgba(15,31,59,.92);
+      --surface-solid: #102143;
+      --surface-soft: #132a4f;
+      --ink: #edf5ff;
+      --muted: #a4b7d3;
+      --muted-2: #7e94b4;
+      --line: #28436d;
+      --line-strong: #355785;
+      --blue: #5b8dff;
+      --blue-2: #80a8ff;
+      --sky: #43c6fa;
+      --cyan: #55d5e7;
+      --safe: #5ad59b;
+      --hairline: #edc957;
+      --moderate: #ff9a51;
+      --severe: #ff6977;
+      --shadow: 0 18px 48px rgba(0,0,0,.24);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-width: 320px;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 9% 0%, rgba(56,189,248,.09), transparent 34rem),
+        radial-gradient(ellipse at 92% 10%, rgba(30,94,255,.07), transparent 32rem),
+        var(--page);
+      transition: background .25s, color .25s;
+    }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+      outline: 3px solid rgba(30,94,255,.45);
+      outline-offset: 3px;
+    }
+    .shell { max-width: 1600px; margin: auto; padding: 0 28px 42px; }
+
+    .topbar {
+      position: sticky;
+      z-index: 20;
+      top: 0;
+      display: flex;
+      min-height: 76px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin: 0 -28px;
+      padding: 12px 28px;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--page) 87%, transparent);
+      backdrop-filter: blur(18px);
+    }
+    .brand { display: flex; min-width: 0; align-items: center; gap: 12px; }
+    .brand-mark {
+      display: grid;
+      width: 43px;
+      height: 43px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid rgba(30,94,255,.25);
+      border-radius: 14px;
+      color: var(--blue);
+      background: linear-gradient(145deg, rgba(30,94,255,.13), rgba(56,189,248,.08));
+      box-shadow: 0 5px 18px rgba(30,94,255,.12), inset 0 0 16px rgba(56,189,248,.08);
+    }
+    .brand-mark svg { width: 25px; height: 25px; }
+    .brand h1 { margin: 0; font-size: clamp(15px, 1.65vw, 21px); letter-spacing: -.025em; }
+    .brand-subtitle { margin-top: 4px; color: var(--muted); font-size: 10px; letter-spacing: .13em; text-transform: uppercase; }
+    .top-actions { display: flex; align-items: center; justify-content: flex-end; gap: 9px; flex-wrap: wrap; }
+    .status-pill, .zone-select-wrap, .icon-button, .button {
+      display: inline-flex;
+      min-height: 39px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--surface);
+      font-size: 11px;
+      font-weight: 650;
+      box-shadow: 0 3px 12px rgba(30,74,130,.04);
+    }
+    .status-pill { color: var(--muted); white-space: nowrap; }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--hairline);
+      box-shadow: 0 0 0 3px rgba(170,122,0,.11);
+    }
+    .status-dot.online { background: var(--safe); box-shadow: 0 0 0 3px rgba(21,131,77,.12); animation: dotPulse 1.8s ease-in-out infinite; }
+    .status-dot.offline { background: var(--severe); box-shadow: 0 0 0 3px rgba(207,41,59,.12); }
+    @keyframes dotPulse { 50% { box-shadow: 0 0 0 6px rgba(21,131,77,.04); } }
+    .zone-select-wrap { gap: 6px; color: var(--muted); }
+    .zone-select-wrap select { max-width: 155px; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 11px; }
+    .zone-select-wrap option { color: var(--ink); background: var(--surface-solid); }
+    .icon-button { width: 40px; padding: 0; cursor: pointer; color: var(--blue); font-size: 17px; }
+    .button {
+      border-color: transparent;
+      color: #fff;
+      background: linear-gradient(120deg, var(--blue), #377fff);
+      box-shadow: 0 7px 18px rgba(30,94,255,.2);
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform .18s, box-shadow .18s, filter .18s;
+    }
+    .button:hover { transform: translateY(-2px); filter: brightness(1.05); box-shadow: 0 10px 24px rgba(30,94,255,.28); }
+    .button:disabled { cursor: progress; opacity: .8; transform: none; }
+    .button.secondary { border-color: var(--line); color: var(--ink); background: var(--surface); box-shadow: none; }
+    .button.compact { min-height: 37px; padding: 0 12px; white-space: nowrap; }
+    .button svg { width: 15px; height: 15px; }
+
+    .hero {
+      position: relative;
+      min-height: 286px;
+      overflow: hidden;
+      margin-top: 22px;
+      border: 1px solid rgba(93,151,226,.32);
+      border-radius: 24px;
+      background: linear-gradient(117deg, #eaf5ff 1%, #d7eaff 42%, #c2eaff 100%);
+      box-shadow: 0 18px 44px rgba(41,104,181,.13);
+      isolation: isolate;
+    }
+    html[data-theme="dark"] .hero { background: linear-gradient(117deg, #0d2147, #123269 54%, #075072); }
+    #damCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .hero::after {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(244,248,255,.94) 0%, rgba(244,248,255,.81) 36%, rgba(244,248,255,.02) 80%);
+      content: "";
+      pointer-events: none;
+    }
+    html[data-theme="dark"] .hero::after { background: linear-gradient(90deg, rgba(8,20,43,.93) 0%, rgba(8,20,43,.78) 36%, rgba(8,20,43,.06) 80%); }
+    .hero-copy { position: relative; z-index: 2; max-width: 560px; padding: 43px 45px; pointer-events: none; }
+    .eyebrow { color: var(--blue); font-size: 10px; font-weight: 800; letter-spacing: .19em; text-transform: uppercase; }
+    .hero h2 { margin: 11px 0 9px; font-size: clamp(28px, 4vw, 44px); letter-spacing: -.05em; line-height: 1.04; }
+    .hero p { max-width: 460px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .hero-meta { display: flex; gap: 9px; margin-top: 20px; flex-wrap: wrap; }
+    .hero-chip { padding: 7px 10px; border: 1px solid rgba(30,94,255,.18); border-radius: 99px; color: var(--blue); background: rgba(255,255,255,.56); font-size: 10px; font-weight: 700; }
+    html[data-theme="dark"] .hero-chip { background: rgba(12,30,61,.64); }
+
+    main { padding-top: 24px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin: 0 0 13px; }
+    .section-heading h2 { margin: 0; font-size: 14px; letter-spacing: .075em; text-transform: uppercase; }
+    .section-note { color: var(--muted); font-size: 10px; }
+    .panel {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+    .panel-pad { padding: 18px; }
+    .control-layout { display: grid; grid-template-columns: minmax(230px, .82fr) 1.55fr; gap: 19px; }
+    .drop-zone {
+      position: relative;
+      display: grid;
+      min-height: 172px;
+      place-items: center;
+      overflow: hidden;
+      border: 1.5px dashed #83aeea;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(230,242,255,.8), rgba(247,251,255,.7));
+      cursor: pointer;
+      animation: dashGlow 3.2s ease-in-out infinite;
+      transition: background .2s, border-color .2s, transform .2s;
+    }
+    html[data-theme="dark"] .drop-zone { background: linear-gradient(145deg, rgba(19,43,78,.85), rgba(12,29,55,.8)); }
+    .drop-zone.dragover { transform: scale(1.01); border-color: var(--blue); background: rgba(30,94,255,.11); }
+    @keyframes dashGlow { 50% { border-color: #b7d3fa; box-shadow: inset 0 0 25px rgba(30,94,255,.05); } }
+    .drop-zone input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .drop-content { z-index: 1; padding: 17px; text-align: center; pointer-events: none; }
+    .drop-icon { display: block; width: 37px; height: 37px; margin: 0 auto 8px; color: var(--blue); }
+    .drop-title { display: block; color: var(--ink); font-size: 13px; font-weight: 750; }
+    .drop-hint { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; }
+    .file-preview { display: none; max-width: 150px; max-height: 58px; margin: 9px auto 0; border: 1px solid var(--line); border-radius: 6px; object-fit: cover; }
+    .file-preview.visible { display: block; }
+    .selected-name { display: block; max-width: 260px; margin: 5px auto 0; overflow: hidden; color: var(--blue); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .control-fields { display: grid; grid-template-columns: repeat(3, minmax(120px, 1fr)); gap: 12px; align-content: start; }
+    .field { display: flex; min-width: 0; flex-direction: column; gap: 7px; }
+    .field label { color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .045em; }
+    .field input, .field select, .search-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      outline: 0;
+      color: var(--ink);
+      background: var(--surface-solid);
+      font-size: 12px;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .field input:focus, .search-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(30,94,255,.1); }
+    .control-actions { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; margin-top: 2px; flex-wrap: wrap; }
+    .radar-mark { position: relative; width: 17px; height: 17px; overflow: hidden; border: 1px solid rgba(255,255,255,.65); border-radius: 50%; }
+    .radar-mark::before { position: absolute; inset: -4px; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 73%, rgba(255,255,255,.9)); content: ""; animation: radarSpin 1s linear infinite; }
+    .radar-mark::after { position: absolute; inset: 4px; border-radius: 50%; background: var(--blue); content: ""; }
+    @keyframes radarSpin { to { transform: rotate(360deg); } }
+    .loading .radar-mark { animation: radarPulse .75s ease-in-out infinite alternate; }
+    @keyframes radarPulse { to { box-shadow: 0 0 12px rgba(255,255,255,.9); } }
+    .step-text { min-height: 15px; color: var(--muted); font-size: 10px; }
+    .form-error { min-height: 16px; grid-column: 1 / -1; color: var(--severe); font-size: 11px; }
+    .viewer-panel.scanning { position: relative; overflow: hidden; }
+    .viewer-panel.scanning::after {
+      position: absolute;
+      z-index: 8;
+      top: -15%;
+      right: 0;
+      left: 0;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, rgba(56,189,248,.95), #fff, rgba(30,94,255,.9), transparent);
+      box-shadow: 0 0 20px rgba(30,94,255,.8);
+      content: "";
+      animation: scanDown 1.5s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes scanDown { to { top: 115%; } }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin-top: 16px; }
+    .kpi-card {
+      position: relative;
+      min-height: 174px;
+      overflow: hidden;
+      padding: 16px;
+      transform-style: preserve-3d;
+      transition: border-color .2s, box-shadow .2s;
+      animation: riseIn .56s both;
+    }
+    .kpi-card:nth-child(2) { animation-delay: .07s; }
+    .kpi-card:nth-child(3) { animation-delay: .14s; }
+    .kpi-card:nth-child(4) { animation-delay: .21s; }
+    @keyframes riseIn { from { opacity: 0; transform: translateY(13px); } to { opacity: 1; transform: translateY(0); } }
+    .kpi-card:hover { border-color: rgba(30,94,255,.4); box-shadow: 0 18px 40px rgba(30,94,255,.13); }
+    .kpi-card::after { position: absolute; right: -38px; bottom: -53px; width: 140px; height: 140px; border: 1px solid rgba(30,94,255,.08); border-radius: 50%; content: ""; pointer-events: none; }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .kpi-label { color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+    .kpi-icon { display: grid; width: 29px; height: 29px; place-items: center; border-radius: 9px; color: var(--blue); background: rgba(30,94,255,.08); font-size: 15px; }
+    .shi-layout { display: grid; grid-template-columns: 1fr 104px; align-items: center; gap: 4px; }
+    .kpi-value { font-size: 31px; font-weight: 800; letter-spacing: -.055em; line-height: 1; }
+    .kpi-unit { margin-left: 4px; color: var(--muted); font-size: 10px; }
+    .kpi-meta { display: flex; gap: 10px; margin-top: 12px; color: var(--muted); font-size: 10px; flex-wrap: wrap; }
+    .kpi-meta strong { color: var(--ink); font-weight: 750; }
+    #shiGauge { width: 104px; height: 75px; }
+    .badge { display: inline-flex; min-height: 22px; align-items: center; padding: 3px 8px; border: 1px solid currentColor; border-radius: 99px; font-size: 9px; font-weight: 850; letter-spacing: .055em; line-height: 1.05; text-transform: uppercase; }
+    .badge.safe { color: var(--safe); background: color-mix(in srgb, var(--safe) 9%, transparent); }
+    .badge.hairline { color: var(--hairline); background: color-mix(in srgb, var(--hairline) 10%, transparent); }
+    .badge.moderate { color: var(--moderate); background: color-mix(in srgb, var(--moderate) 10%, transparent); }
+    .badge.severe, .badge.alert { color: var(--severe); background: color-mix(in srgb, var(--severe) 11%, transparent); }
+    .badge.neutral { color: var(--muted); background: var(--surface-soft); }
+    .width-main { margin-top: 17px; }
+    .delta { font-size: 11px; font-weight: 800; }
+    .delta.up { color: var(--severe); }
+    .delta.down { color: var(--safe); }
+    .delta.flat { color: var(--muted); }
+    .progress-row { display: grid; grid-template-columns: 58px 1fr 43px; align-items: center; gap: 7px; margin-top: 9px; color: var(--muted); font-size: 9px; }
+    .progress-track { height: 5px; overflow: hidden; border-radius: 99px; background: var(--surface-soft); }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--blue), var(--sky)); transition: width 1s cubic-bezier(.2,.8,.2,1); }
+    .progress-fill.density { background: linear-gradient(90deg, #8b5cf6, var(--sky)); }
+    .progress-fill.confidence { background: linear-gradient(90deg, var(--safe), #80dfac); }
+    .propagation-card.alerting { border-color: color-mix(in srgb, var(--severe) 45%, var(--line)); animation: riseIn .56s both, alertGlow 1.4s ease-in-out infinite; }
+    @keyframes alertGlow { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--severe) 8%, transparent), 0 15px 34px rgba(207,41,59,.16); } }
+    .prop-status { margin-top: 20px; }
+    .growth-rate { margin-top: 13px; color: var(--muted); font-size: 10px; }
+    .growth-rate strong { color: var(--ink); font-size: 20px; letter-spacing: -.03em; }
+
+    .workspace-grid { display: grid; grid-template-columns: minmax(0,1.08fr) minmax(390px,.92fr); gap: 15px; margin-top: 17px; }
+    .viewer-panel, .chart-panel, .small-chart-panel, .history-panel { padding: 17px; min-width: 0; }
+    .viewer-panel .section-heading, .chart-panel .section-heading, .small-chart-panel .section-heading, .history-panel .section-heading { margin-bottom: 12px; }
+    .viewer-tools { display: flex; align-items: center; gap: 9px; }
+    .small-tool { padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); background: var(--surface-solid); cursor: pointer; font-size: 9px; }
+    .compare-stage {
+      --split: 50%;
+      --zoom: 1;
+      position: relative;
+      min-height: 300px;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background:
+        linear-gradient(45deg, rgba(30,94,255,.035) 25%, transparent 25%, transparent 75%, rgba(30,94,255,.035) 75%),
+        linear-gradient(45deg, rgba(30,94,255,.035) 25%, transparent 25%, transparent 75%, rgba(30,94,255,.035) 75%),
+        var(--surface-soft);
+      background-position: 0 0, 9px 9px;
+      background-size: 18px 18px;
+      cursor: zoom-in;
+      touch-action: pan-y;
+    }
+    .compare-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform: scale(var(--zoom)); transition: transform .15s; }
+    .compare-after { position: absolute; z-index: 2; inset: 0; clip-path: inset(0 0 0 var(--split)); pointer-events: none; }
+    .compare-divider { position: absolute; z-index: 3; top: 0; bottom: 0; left: var(--split); width: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(30,94,255,.35), 0 0 14px rgba(30,94,255,.55); pointer-events: none; }
+    .compare-divider::after { position: absolute; top: 50%; left: 50%; display: grid; width: 29px; height: 29px; place-items: center; border: 2px solid #fff; border-radius: 50%; color: #fff; background: var(--blue); content: "↔"; font-size: 13px; font-weight: 800; transform: translate(-50%,-50%); }
+    .compare-range { position: absolute; z-index: 4; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+    .compare-label { position: absolute; z-index: 3; top: 10px; padding: 5px 8px; border: 1px solid rgba(255,255,255,.7); border-radius: 7px; color: #fff; background: rgba(11,31,75,.62); font-size: 9px; font-weight: 800; letter-spacing: .06em; pointer-events: none; }
+    .compare-label.left { left: 10px; }
+    .compare-label.right { right: 10px; }
+    .compare-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; color: var(--muted); text-align: center; pointer-events: none; }
+    .compare-empty svg { display: block; width: 88px; height: 66px; margin: 0 auto 9px; color: var(--blue-2); opacity: .7; }
+    .image-caption { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; color: var(--muted); font-size: 9px; }
+    .chart-legend { display: flex; gap: 14px; flex-wrap: wrap; }
+    .legend-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 3px 5px; border: 0; border-radius: 5px; color: var(--muted); background: transparent; cursor: pointer; font-size: 9px; }
+    .legend-toggle[aria-pressed="false"] { opacity: .43; text-decoration: line-through; }
+    .swatch { width: 14px; height: 3px; border-radius: 3px; background: var(--blue); }
+    .swatch.width { background: #a56af2; }
+    .swatch.alert { background: var(--severe); }
+    .trend-wrap { position: relative; height: 286px; }
+    canvas.chart { display: block; width: 100%; height: 100%; }
+    .chart-tooltip {
+      position: absolute;
+      z-index: 5;
+      display: none;
+      max-width: 205px;
+      padding: 9px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      color: var(--ink);
+      background: var(--surface-solid);
+      box-shadow: var(--shadow);
+      font-size: 10px;
+      line-height: 1.6;
+      pointer-events: none;
+    }
+    .chart-tooltip.visible { display: block; }
+    .chart-empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 11px; pointer-events: none; }
+
+    .analytics-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 15px; margin-top: 15px; }
+    .small-chart-wrap { position: relative; height: 195px; }
+    .severity-legend { display: flex; justify-content: center; gap: 11px; margin-top: 6px; color: var(--muted); font-size: 9px; flex-wrap: wrap; }
+    .severity-key { display: inline-flex; align-items: center; gap: 5px; }
+    .severity-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--safe); }
+    .severity-dot.hairline { background: #d7aa30; }
+    .severity-dot.moderate { background: #ed873d; }
+    .severity-dot.severe { background: var(--severe); }
+    #zonesChart { cursor: pointer; }
+
+    .history-panel { margin-top: 15px; }
+    .history-controls { display: flex; align-items: center; gap: 9px; }
+    .search-wrap { position: relative; width: min(250px, 48vw); }
+    .search-wrap svg { position: absolute; top: 12px; left: 10px; width: 15px; height: 15px; color: var(--muted); pointer-events: none; }
+    .search-input { height: 34px; padding-left: 31px; font-size: 10px; }
+    .table-wrap { max-height: 405px; overflow: auto; border: 1px solid var(--line); border-radius: 11px; }
+    table { width: 100%; border-collapse: collapse; white-space: nowrap; font-size: 10px; }
+    thead { position: sticky; z-index: 2; top: 0; background: var(--surface-soft); }
+    th { padding: 0; border-bottom: 1px solid var(--line); color: var(--muted); text-align: left; }
+    th button { display: flex; width: 100%; align-items: center; gap: 4px; padding: 11px 10px; border: 0; color: inherit; background: transparent; cursor: pointer; font-size: 9px; font-weight: 850; letter-spacing: .06em; text-transform: uppercase; }
+    td { padding: 10px; border-bottom: 1px solid color-mix(in srgb, var(--line) 65%, transparent); color: var(--ink); }
+    tbody tr { cursor: pointer; transition: background .15s; }
+    tbody tr:hover, tbody tr.selected { background: color-mix(in srgb, var(--blue) 8%, var(--surface)); }
+    tbody tr:last-child td { border-bottom: 0; }
+    .class-crack { color: var(--severe); font-weight: 850; }
+    .class-clear { color: var(--safe); font-weight: 850; }
+    .alert-text { color: var(--severe); font-weight: 850; }
+    .empty-cell { padding: 30px 12px; color: var(--muted); text-align: center; white-space: normal; }
+    .empty-cell svg { display: block; width: 84px; height: 57px; margin: 0 auto 8px; color: var(--blue-2); opacity: .66; }
+    .footer { display: flex; justify-content: space-between; gap: 10px; padding: 15px 2px 0; color: var(--muted-2); font-size: 9px; }
+
+    .toast-region { position: fixed; z-index: 50; right: 20px; bottom: 20px; display: grid; gap: 9px; }
+    .toast { max-width: min(390px, calc(100vw - 40px)); padding: 12px 15px; border: 1px solid var(--line-strong); border-radius: 12px; color: var(--ink); background: var(--surface-solid); box-shadow: var(--shadow); font-size: 11px; animation: toastIn .22s ease-out; }
+    .toast.success { border-left: 4px solid var(--safe); }
+    .toast.error { border-left: 4px solid var(--severe); }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    dialog { width: min(94vw, 1250px); max-width: none; max-height: 92vh; padding: 12px; border: 1px solid var(--line); border-radius: 16px; color: var(--ink); background: var(--surface-solid); box-shadow: 0 24px 80px rgba(0,0,0,.3); }
+    dialog::backdrop { background: rgba(4,15,37,.78); backdrop-filter: blur(7px); }
+    .lightbox-head { display: flex; justify-content: space-between; align-items: center; padding: 0 2px 9px; font-size: 12px; font-weight: 750; }
+    .lightbox-head button { width: 31px; height: 31px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-soft); cursor: pointer; }
+    #lightboxImage { display: block; max-width: 100%; max-height: calc(92vh - 65px); margin: auto; object-fit: contain; }
+
+    @media (max-width: 1120px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .workspace-grid { grid-template-columns: 1fr; }
+      .trend-wrap { height: 300px; }
+    }
+    @media (max-width: 780px) {
+      .shell { padding: 0 15px 30px; }
+      .topbar { position: relative; align-items: flex-start; flex-direction: column; margin: 0 -15px; padding: 12px 15px; }
+      .top-actions { width: 100%; justify-content: flex-start; }
+      .status-pill { order: 4; }
+      .hero { min-height: 260px; margin-top: 15px; }
+      .hero-copy { max-width: 440px; padding: 34px 25px; }
+      .hero::after { background: linear-gradient(90deg, rgba(244,248,255,.95), rgba(244,248,255,.72) 58%, rgba(244,248,255,.1)); }
+      html[data-theme="dark"] .hero::after { background: linear-gradient(90deg, rgba(8,20,43,.95), rgba(8,20,43,.74) 58%, rgba(8,20,43,.12)); }
+      .control-layout { grid-template-columns: 1fr; }
+      .drop-zone { min-height: 145px; }
+      .control-fields { grid-template-columns: repeat(3, minmax(0,1fr)); }
+      .analytics-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 540px) {
+      .brand h1 { max-width: 270px; line-height: 1.2; }
+      .top-actions { gap: 7px; }
+      .status-pill { min-height: 34px; font-size: 9px; }
+      .zone-select-wrap { min-height: 35px; }
+      .zone-select-wrap select { max-width: 120px; }
+      .button.compact { min-height: 35px; padding: 0 9px; font-size: 10px; }
+      .hero { min-height: 270px; }
+      .hero-copy { padding: 30px 20px; }
+      .hero h2 { font-size: 31px; }
+      .control-fields { grid-template-columns: 1fr 1fr; }
+      .control-actions { align-items: flex-start; flex-direction: column; }
+      .kpi-grid { gap: 9px; }
+      .kpi-card { min-height: 166px; padding: 12px; }
+      .kpi-value { font-size: 27px; }
+      .shi-layout { grid-template-columns: 1fr 82px; }
+      #shiGauge { width: 82px; }
+      .workspace-grid { gap: 10px; }
+      .viewer-panel, .chart-panel, .small-chart-panel, .history-panel { padding: 13px; }
+      .compare-stage { min-height: 225px; }
+      .trend-wrap { height: 245px; }
+      .section-heading { align-items: flex-start; flex-direction: column; }
+      .history-controls { width: 100%; }
+      .search-wrap { width: 100%; }
+      .footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="DamCrackSHM dashboard home" style="color:inherit;text-decoration:none">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M5 25V10c4.3-3.7 17.7-3.7 22 0v15M5 13c6-3 16-3 22 0M5 18c6-2.7 16-2.7 22 0M5 25h22M10 11v14m6-15v15m6-14v14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="m16 13-2 4h3l-2 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>
+          <h1>DamCrackSHM — AI Structural Health Monitoring</h1>
+          <span class="brand-subtitle">Offline engineering control room</span>
+        </span>
+      </a>
+      <div class="top-actions">
+        <div class="status-pill" role="status" aria-live="polite">
+          <span id="backendDot" class="status-dot"></span>
+          <span id="backendLabel">Connecting to local backend…</span>
+        </div>
+        <label class="zone-select-wrap" for="zoneFilter">
+          <span>Zone</span>
+          <select id="zoneFilter" aria-label="Filter inspections by zone"><option value="">All zones</option></select>
+        </label>
+        <button id="themeToggle" class="icon-button" type="button" aria-label="Switch to dark theme" title="Toggle light and dark theme">☾</button>
+        <a class="button compact secondary" href="/api/export-csv" aria-label="Download CSV report">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2v10m0 0 4-4m-4 4L6 8M3 14v3h14v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Download CSV Report
+        </a>
+      </div>
+    </header>
+
+    <section class="hero" aria-label="Animated 3D dam overview">
+      <canvas id="damCanvas" aria-label="Animated wireframe dam with water and structural grid"></canvas>
+      <div class="hero-copy">
+        <div class="eyebrow">Structural intelligence · live zone telemetry</div>
+        <h2>See the structure.<br>Understand the change.</h2>
+        <p>Run image-based crack analysis, inspect calibrated geometry, and follow structural health trends — entirely on this machine.</p>
+        <div class="hero-meta">
+          <span class="hero-chip">OpenCV DNN · CPU</span>
+          <span class="hero-chip">SQLite history</span>
+          <span class="hero-chip">No cloud connection</span>
+        </div>
+      </div>
+    </section>
+
+    <main>
+      <section aria-labelledby="controlHeading">
+        <div class="section-heading">
+          <h2 id="controlHeading">Inspection control</h2>
+          <span class="section-note">Image upload and calibrated SHM analysis</span>
+        </div>
+        <div class="panel panel-pad">
+          <form id="analysisForm" class="control-layout">
+            <label id="dropZone" class="drop-zone" for="imageFile">
+              <input id="imageFile" type="file" accept=".jpg,.jpeg,.png,.bmp,image/jpeg,image/png,image/bmp">
+              <span class="drop-content">
+                <svg class="drop-icon" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                  <path d="M20 26V7m0 0-7 7m7-7 7 7M7 23v10h26V23" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M11 28h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span class="drop-title">Drop inspection image here</span>
+                <span class="drop-hint">or click to browse · JPG, PNG, BMP</span>
+                <img id="filePreview" class="file-preview" alt="Selected image thumbnail">
+                <span id="selectedName" class="selected-name">No image selected</span>
+              </span>
+            </label>
+            <div class="control-fields">
+              <div class="field">
+                <label for="zoneId">Zone ID</label>
+                <input id="zoneId" name="zone_id" type="text" value="SPILLWAY_SEC_01" maxlength="128" required>
+              </div>
+              <div class="field">
+                <label for="gsd">GSD Scale (mm/px)</label>
+                <input id="gsd" name="gsd" type="number" value="0.20" min="0.000001" step="any" required>
+              </div>
+              <div class="field">
+                <label for="rateThreshold">Rate Threshold (mm/day)</label>
+                <input id="rateThreshold" name="rate_threshold" type="number" value="0.05" min="0" step="any" required>
+              </div>
+              <div class="control-actions">
+                <button id="analyzeButton" class="button" type="submit">
+                  <span class="radar-mark" aria-hidden="true"></span>
+                  <span id="analyzeButtonText">Run C++ SHM Analysis</span>
+                </button>
+                <span id="stepText" class="step-text" role="status" aria-live="polite">Ready for local analysis.</span>
+              </div>
+              <div id="formError" class="form-error" role="alert"></div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="kpi-grid" aria-label="Structural health telemetry">
+        <article class="panel kpi-card tilt-card">
+          <div class="kpi-top"><span class="kpi-label">Structural Health Index</span><span class="kpi-icon" aria-hidden="true">◉</span></div>
+          <div class="shi-layout">
+            <div>
+              <span id="shiValue" class="kpi-value">—</span><span class="kpi-unit">/ 100</span>
+              <div style="margin-top:11px"><span id="severityBadge" class="badge neutral">Awaiting scan</span></div>
+            </div>
+            <canvas id="shiGauge" aria-label="Structural Health Index gauge"></canvas>
+          </div>
+        </article>
+        <article class="panel kpi-card tilt-card">
+          <div class="kpi-top"><span class="kpi-label">Crack Width</span><span class="kpi-icon" aria-hidden="true">↔</span></div>
+          <div class="width-main"><span id="maxWidthValue" class="kpi-value">—</span><span class="kpi-unit">mm max</span></div>
+          <div class="kpi-meta">
+            <span>Avg W <strong id="avgWidthValue">—</strong> mm</span>
+            <span>ΔW <strong id="deltaWidthValue" class="delta flat">—</strong></span>
+          </div>
+        </article>
+        <article class="panel kpi-card tilt-card">
+          <div class="kpi-top"><span class="kpi-label">Crack Geometry</span><span class="kpi-icon" aria-hidden="true">⌁</span></div>
+          <div class="width-main"><span id="lengthValue" class="kpi-value">—</span><span class="kpi-unit">mm length</span></div>
+          <div class="progress-row"><span>Density</span><span class="progress-track"><span id="densityBar" class="progress-fill density"></span></span><strong id="densityValue">—%</strong></div>
+          <div class="progress-row"><span>Confidence</span><span class="progress-track"><span id="confidenceBar" class="progress-fill confidence"></span></span><strong id="confidenceValue">—%</strong></div>
+        </article>
+        <article id="propagationCard" class="panel kpi-card tilt-card propagation-card">
+          <div class="kpi-top"><span class="kpi-label">Propagation Status</span><span class="kpi-icon" aria-hidden="true">⌁</span></div>
+          <div class="prop-status"><span id="propagationBadge" class="badge safe">STABLE</span></div>
+          <div class="growth-rate">Growth rate <strong id="growthRateValue">—</strong> <span>mm/day</span></div>
+        </article>
+      </section>
+
+      <section class="workspace-grid">
+        <article id="viewerPanel" class="panel viewer-panel" aria-labelledby="viewerHeading">
+          <div class="section-heading">
+            <div><h2 id="viewerHeading">Before / after inspection</h2><span class="section-note">Drag the divider · wheel to zoom · click to enlarge</span></div>
+            <div class="viewer-tools">
+              <button id="resetZoom" class="small-tool" type="button" aria-label="Reset image zoom">Reset zoom</button>
+              <button id="openLightbox" class="small-tool" type="button" aria-label="Open annotated image fullscreen">Fullscreen</button>
+            </div>
+          </div>
+          <div id="compareStage" class="compare-stage" role="group" aria-label="Draggable before and after image comparison">
+            <img id="inputImage" class="compare-image" alt="Original inspection image">
+            <div class="compare-after"><img id="outputImage" class="compare-image" alt="Annotated crack mask and skeleton result"></div>
+            <span class="compare-label left">ORIGINAL</span><span class="compare-label right">ANNOTATED SHM</span>
+            <span class="compare-divider" aria-hidden="true"></span>
+            <input id="compareRange" class="compare-range" type="range" min="0" max="100" value="50" aria-label="Before and after comparison divider">
+            <div id="compareEmpty" class="compare-empty">
+              <div>
+                <svg viewBox="0 0 100 72" fill="none" aria-hidden="true">
+                  <path d="M12 58h76M22 58V23c17-12 39-12 56 0v35M22 32c15-7 41-7 56 0M22 43c15-6 41-6 56 0M34 22v36m16-38v38m16-36v36" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <path d="m52 29-5 10h7l-4 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Upload an inspection frame to see the original and annotated result.
+              </div>
+            </div>
+          </div>
+          <div class="image-caption"><span id="imageDimensions">No image loaded</span><span>OpenCV mask · skeleton · diagnostics HUD</span></div>
+        </article>
+
+        <article class="panel chart-panel" aria-labelledby="trendHeading">
+          <div class="section-heading">
+            <div><h2 id="trendHeading">Longitudinal degradation</h2><span class="section-note">Selected zone · chronological record</span></div>
+            <div class="chart-legend" aria-label="Toggle chart series">
+              <button class="legend-toggle" type="button" data-series="shi" aria-pressed="true"><span class="swatch"></span>SHI</button>
+              <button class="legend-toggle" type="button" data-series="width" aria-pressed="true"><span class="swatch width"></span>Max width</button>
+            </div>
+          </div>
+          <div class="trend-wrap">
+            <canvas id="trendChart" class="chart" aria-label="Dual-axis chart of health index and crack width over time"></canvas>
+            <div id="trendTooltip" class="chart-tooltip" role="status"></div>
+            <div id="trendEmpty" class="chart-empty">No inspection history is available for this zone.</div>
+          </div>
+        </article>
+      </section>
+
+      <section class="analytics-grid" aria-label="Additional inspection analytics">
+        <article class="panel small-chart-panel">
+          <div class="section-heading"><div><h2>Severity distribution</h2><span class="section-note">Inspections in current view</span></div></div>
+          <div class="small-chart-wrap"><canvas id="severityChart" class="chart" aria-label="Donut chart showing inspection severity distribution"></canvas></div>
+          <div class="severity-legend" aria-label="Severity chart legend">
+            <span class="severity-key"><i class="severity-dot"></i>Safe</span>
+            <span class="severity-key"><i class="severity-dot hairline"></i>Monitor</span>
+            <span class="severity-key"><i class="severity-dot moderate"></i>Warning</span>
+            <span class="severity-key"><i class="severity-dot severe"></i>Critical</span>
+          </div>
+        </article>
+        <article class="panel small-chart-panel">
+          <div class="section-heading"><div><h2>Zone overview</h2><span class="section-note">Record count by inspection zone · select a bar to filter</span></div></div>
+          <div class="small-chart-wrap"><canvas id="zonesChart" class="chart" aria-label="Bar chart showing inspection record counts by zone"></canvas></div>
+        </article>
+      </section>
+
+      <section class="panel history-panel" aria-labelledby="historyHeading">
+        <div class="section-heading">
+          <div><h2 id="historyHeading">Inspection history</h2><span id="recordCount" class="section-note">Loading records…</span></div>
+          <div class="history-controls">
+            <label class="search-wrap">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <input id="historySearch" class="search-input" type="search" placeholder="Search zone, severity…" aria-label="Search inspection history">
+            </label>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th><button type="button" data-sort="timestamp_unix">Timestamp <span>↕</span></button></th>
+                <th><button type="button" data-sort="zone_id">Zone <span>↕</span></button></th>
+                <th><button type="button" data-sort="is_crack">Classification <span>↕</span></button></th>
+                <th><button type="button" data-sort="confidence">Confidence <span>↕</span></button></th>
+                <th><button type="button" data-sort="max_width_mm">Max width <span>↕</span></button></th>
+                <th><button type="button" data-sort="length_mm">Length <span>↕</span></button></th>
+                <th><button type="button" data-sort="shi_score">SHI <span>↕</span></button></th>
+                <th><button type="button" data-sort="severity_tier">Severity <span>↕</span></button></th>
+                <th><button type="button" data-sort="delta_width_mm">ΔW <span>↕</span></button></th>
+                <th><button type="button" data-sort="propagation_alert">Alert <span>↕</span></button></th>
+              </tr>
+            </thead>
+            <tbody id="historyBody">
+              <tr><td class="empty-cell" colspan="10">Connecting to the local inspection database…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <footer class="footer"><span>DamCrackSHM · Local-only analysis · No external assets or analytics</span><span id="lastUpdated">Waiting for backend</span></footer>
+    </main>
+  </div>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <dialog id="lightbox" aria-label="Inspection image lightbox">
+    <div class="lightbox-head"><span id="lightboxTitle">Inspection image</span><button id="closeLightbox" type="button" aria-label="Close fullscreen image">×</button></div>
+    <img id="lightboxImage" alt="Expanded inspection image">
+  </dialog>
+
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const state = {
+      allRecords: [],
+      records: [],
+      zones: [],
+      selectedFile: null,
+      selectedHistoryId: null,
+      sortKey: "timestamp_unix",
+      sortDirection: -1,
+      search: "",
+      showShi: true,
+      showWidth: true,
+      chartProgress: 1,
+      chartStarted: 0,
+      chartPointer: null,
+      chartPulseAt: 0,
+      damPointerX: 0,
+      damPointerY: 0,
+      crackUntil: 0,
+      crackColor: "#cf293b",
+      animationFrame: 0,
+      lastDamFrame: 0,
+      zoom: 1,
+    };
+    const knownRecordKeys = new Set([
+      "id", "timestamp_unix", "timestamp_iso", "zone_id", "source_name", "is_crack",
+      "classification", "confidence", "max_width_mm", "max_width", "avg_width_mm",
+      "avg_width", "length_mm", "length", "density_percent", "surface_density_percent",
+      "surface_density", "density", "shi_score", "severity_tier", "severity", "tier",
+      "delta_width_mm", "delta_width", "delta_length_mm", "delta_shi_score",
+      "growth_rate_mm_per_day", "growth_rate_mm_day", "growth_rate", "propagation_alert",
+      "alert", "alert_flag",
+    ]);
+    const warnedKeys = new Set();
+    const severityColors = ["#15834d", "#d7aa30", "#ed873d", "#cf293b"];
+    let activeUploadUrl = "";
+
+    function pick(record, names, fallback = 0) {
+      for (const name of names) {
+        if (record && record[name] !== undefined && record[name] !== null) return record[name];
+      }
+      return fallback;
+    }
+    function numeric(record, names, fallback = 0) {
+      const value = Number(pick(record, names, fallback));
+      return Number.isFinite(value) ? value : fallback;
+    }
+    function isCrack(record) {
+      const value = pick(record, ["is_crack", "classification"], false);
+      if (typeof value === "string") return /^(1|true|yes|crack|cracked)$/i.test(value.trim());
+      return Boolean(Number(value));
+    }
+    function isAlert(record) {
+      const value = pick(record, ["propagation_alert", "alert", "alert_flag"], false);
+      if (typeof value === "string") return /^(1|true|yes|active)$/i.test(value.trim());
+      return Boolean(Number(value));
+    }
+    function valueOf(record, name) {
+      const aliases = {
+        timestamp_unix: ["timestamp_unix"],
+        zone_id: ["zone_id"],
+        is_crack: ["is_crack", "classification"],
+        confidence: ["confidence"],
+        max_width_mm: ["max_width_mm", "max_width"],
+        length_mm: ["length_mm", "length"],
+        shi_score: ["shi_score"],
+        severity_tier: ["severity_tier", "severity", "tier"],
+        delta_width_mm: ["delta_width_mm", "delta_width"],
+        propagation_alert: ["propagation_alert", "alert", "alert_flag"],
+      };
+      return pick(record, aliases[name] || [name], "");
+    }
+    function logUnknownKeys(record) {
+      Object.keys(record || {}).forEach((key) => {
+        if (!knownRecordKeys.has(key) && !warnedKeys.has(key)) {
+          warnedKeys.add(key);
+          console.warn("DamCrackSHM: unrecognized inspection field:", key);
+        }
+      });
+    }
+    function fmt(value, digits = 2) {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed.toFixed(digits) : "—";
+    }
+    function severityName(record) {
+      return String(pick(record, ["severity_tier", "severity", "tier"], "UNASSESSED"));
+    }
+    function severityClass(value) {
+      const text = String(value || "").toUpperCase();
+      if (text.includes("SAFE") || text.includes("STABLE")) return "safe";
+      if (text.includes("HAIRLINE") || text.includes("MONITOR")) return "hairline";
+      if (text.includes("MODERATE") || text.includes("WARNING")) return "moderate";
+      if (text.includes("SEVERE") || text.includes("CRITICAL")) return "severe";
+      return "neutral";
+    }
+    function severityColor(record) {
+      const group = severityClass(severityName(record));
+      if (group === "safe") return severityColors[0];
+      if (group === "hairline") return severityColors[1];
+      if (group === "moderate") return severityColors[2];
+      return severityColors[3];
+    }
+    function setBackend(online, message) {
+      $("backendDot").className = `status-dot ${online ? "online" : "offline"}`;
+      $("backendLabel").textContent = message;
+    }
+    function toast(message, kind = "success") {
+      const item = document.createElement("div");
+      item.className = `toast ${kind}`;
+      item.setAttribute("role", kind === "error" ? "alert" : "status");
+      item.textContent = message;
+      $("toastRegion").appendChild(item);
+      window.setTimeout(() => item.remove(), 4800);
+    }
+    function setBadge(element, label, klass) {
+      element.textContent = label;
+      element.className = `badge ${klass}`;
+    }
+    function animateNumber(element, target, digits = 2, suffix = "") {
+      const value = Number(target);
+      if (!Number.isFinite(value)) {
+        element.textContent = "—";
+        return;
+      }
+      const initial = Number(element.dataset.numericValue || 0);
+      element.dataset.numericValue = String(value);
+      if (reducedMotion) {
+        element.textContent = `${value.toFixed(digits)}${suffix}`;
+        return;
+      }
+      const start = performance.now();
+      const duration = 720;
+      function tick(now) {
+        const progress = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        element.textContent = `${(initial + (value - initial) * eased).toFixed(digits)}${suffix}`;
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+    function drawGauge(value, tier) {
+      const canvas = $("shiGauge");
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(75, rect.width);
+      const height = Math.max(65, rect.height);
+      const ratio = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      const cx = width / 2;
+      const cy = height * .83;
+      const radius = Math.min(width * .42, height * .72);
+      const color = severityColor({ severity_tier: tier });
+      ctx.lineWidth = 8;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--line-strong");
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, Math.PI, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 9;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, Math.PI, Math.PI + Math.PI * Math.max(0, Math.min(100, value)) / 100);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      const angle = Math.PI + Math.PI * Math.max(0, Math.min(100, value)) / 100;
+      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--ink");
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(angle) * radius * .78, cy + Math.sin(angle) * radius * .78);
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    function animateGauge(target, tier) {
+      const canvas = $("shiGauge");
+      const initial = Number(canvas.dataset.value || 0);
+      canvas.dataset.value = String(target);
+      if (reducedMotion) {
+        drawGauge(target, tier);
+        return;
+      }
+      const start = performance.now();
+      function frame(now) {
+        const progress = Math.min(1, (now - start) / 650);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        drawGauge(initial + (target - initial) * eased, tier);
+        if (progress < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+    function setProgress(element, value, max = 100) {
+      const percent = Math.max(0, Math.min(100, max > 0 ? (value / max) * 100 : 0));
+      element.style.width = `${percent}%`;
+    }
+    function renderKpis(record) {
+      if (!record) return;
+      logUnknownKeys(record);
+      const shi = Math.max(0, Math.min(100, numeric(record, ["shi_score"], 0)));
+      const tier = severityName(record);
+      animateNumber($("shiValue"), shi, 1);
+      animateGauge(shi, tier);
+      setBadge($("severityBadge"), tier, severityClass(tier));
+
+      animateNumber($("maxWidthValue"), numeric(record, ["max_width_mm", "max_width"]), 2);
+      $("avgWidthValue").textContent = fmt(numeric(record, ["avg_width_mm", "avg_width"]));
+      const delta = numeric(record, ["delta_width_mm", "delta_width"]);
+      const deltaElement = $("deltaWidthValue");
+      deltaElement.className = `delta ${delta > .0001 ? "up" : delta < -.0001 ? "down" : "flat"}`;
+      deltaElement.textContent = `${delta > 0 ? "▲ +" : delta < 0 ? "▼ " : "• "}${fmt(delta)} mm`;
+      animateNumber($("lengthValue"), numeric(record, ["length_mm", "length"]), 1);
+
+      const density = Math.max(0, numeric(record, ["density_percent", "surface_density_percent", "surface_density", "density"]));
+      const confidenceValue = numeric(record, ["confidence"], 0);
+      const confidence = Math.max(0, Math.min(100, confidenceValue <= 1 ? confidenceValue * 100 : confidenceValue));
+      animateNumber($("densityValue"), density, 2, "%");
+      animateNumber($("confidenceValue"), confidence, 1, "%");
+      setProgress($("densityBar"), density, Math.max(100, density));
+      setProgress($("confidenceBar"), confidence);
+
+      const alert = isAlert(record);
+      const propagation = $("propagationCard");
+      propagation.classList.toggle("alerting", alert);
+      setBadge($("propagationBadge"), alert ? "ACTIVE PROPAGATION ALERT" : "STABLE", alert ? "alert" : "safe");
+      animateNumber(
+        $("growthRateValue"),
+        numeric(record, ["growth_rate_mm_per_day", "growth_rate_mm_day", "growth_rate"]),
+        3,
+      );
+    }
+    function dateLabel(record, short = false) {
+      const iso = pick(record, ["timestamp_iso"], "");
+      const epoch = Number(pick(record, ["timestamp_unix"], NaN));
+      let date = iso ? new Date(iso) : new Date(epoch * 1000);
+      if (Number.isNaN(date.getTime())) return "—";
+      return short
+        ? date.toLocaleDateString(undefined, { month: "short", day: "numeric" })
+        : date.toLocaleString();
+    }
+    function populateZones(zones) {
+      const select = $("zoneFilter");
+      const selected = select.value;
+      select.replaceChildren(new Option("All zones", ""));
+      zones.forEach((zone) => select.add(new Option(zone, zone)));
+      if (zones.includes(selected)) select.value = selected;
+    }
+    function renderTable() {
+      const body = $("historyBody");
+      body.replaceChildren();
+      const term = state.search.trim().toLowerCase();
+      let rows = state.records.filter((record) => {
+        if (!term) return true;
+        return [
+          dateLabel(record), pick(record, ["zone_id"], ""), isCrack(record) ? "crack" : "no crack",
+          severityName(record), pick(record, ["source_name"], ""),
+        ].join(" ").toLowerCase().includes(term);
+      });
+      rows.sort((a, b) => {
+        const left = valueOf(a, state.sortKey);
+        const right = valueOf(b, state.sortKey);
+        let comparison;
+        if (state.sortKey === "timestamp_unix") {
+          comparison = Number(left) - Number(right);
+        } else if (["confidence", "max_width_mm", "length_mm", "shi_score", "delta_width_mm", "propagation_alert", "is_crack"].includes(state.sortKey)) {
+          comparison = Number(left) - Number(right);
+        } else {
+          comparison = String(left).localeCompare(String(right));
+        }
+        return comparison * state.sortDirection;
+      });
+      $("recordCount").textContent = `${rows.length} of ${state.records.length} record${state.records.length === 1 ? "" : "s"}`;
+      if (!rows.length) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 10;
+        cell.className = "empty-cell";
+        cell.innerHTML = '<svg viewBox="0 0 100 70" fill="none" aria-hidden="true"><path d="M13 57h74M24 57V24l26-11 26 11v33M24 34h52M34 24v33m16-37v37m16-33v33" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="50" cy="39" r="4" fill="currentColor"/></svg>No matching inspections yet.';
+        row.appendChild(cell);
+        body.appendChild(row);
+        return;
+      }
+      rows.forEach((record) => {
+        logUnknownKeys(record);
+        const row = document.createElement("tr");
+        row.tabIndex = 0;
+        row.setAttribute("aria-label", `Load inspection ${record.id || ""} for zone ${pick(record, ["zone_id"], "")}`);
+        row.dataset.id = String(pick(record, ["id"], ""));
+        if (state.selectedHistoryId !== null && String(record.id) === String(state.selectedHistoryId)) row.classList.add("selected");
+        const confidenceRaw = numeric(record, ["confidence"], 0);
+        const confidence = confidenceRaw <= 1 ? confidenceRaw * 100 : confidenceRaw;
+        const cells = [
+          [dateLabel(record), ""],
+          [String(pick(record, ["zone_id"], "—")), ""],
+          [isCrack(record) ? "CRACK" : "NO CRACK", isCrack(record) ? "class-crack" : "class-clear"],
+          [`${fmt(confidence, 2)}%`, ""],
+          [`${fmt(numeric(record, ["max_width_mm", "max_width"]))} mm`, ""],
+          [`${fmt(numeric(record, ["length_mm", "length"]), 1)} mm`, ""],
+          [fmt(numeric(record, ["shi_score"]), 1), ""],
+          [severityName(record), ""],
+          [`${numeric(record, ["delta_width_mm", "delta_width"]) > 0 ? "+" : ""}${fmt(numeric(record, ["delta_width_mm", "delta_width"]))} mm`, ""],
+          [isAlert(record) ? "ACTIVE" : "—", isAlert(record) ? "alert-text" : ""],
+        ];
+        cells.forEach(([text, className], index) => {
+          const cell = document.createElement("td");
+          cell.textContent = text;
+          if (className) cell.className = className;
+          if (index === 7) {
+            const badge = document.createElement("span");
+            badge.className = `badge ${severityClass(severityName(record))}`;
+            badge.textContent = text;
+            cell.replaceChildren(badge);
+          }
+          row.appendChild(cell);
+        });
+        row.addEventListener("click", () => selectHistoryRecord(record));
+        row.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            selectHistoryRecord(record);
+          }
+        });
+        body.appendChild(row);
+      });
+    }
+    function selectHistoryRecord(record) {
+      state.selectedHistoryId = pick(record, ["id"], null);
+      renderKpis(record);
+      renderTable();
+      toast(`Inspection ${record.id || ""} loaded into telemetry.`, "success");
+    }
+
+    function canvasContext(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(120, rect.width);
+      const height = Math.max(100, rect.height);
+      const ratio = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      return { ctx, width, height };
+    }
+    function drawTrendChart(now = performance.now()) {
+      const canvas = $("trendChart");
+      const { ctx, width, height } = canvasContext(canvas);
+      const records = state.records.slice().sort((a, b) =>
+        numeric(a, ["timestamp_unix"]) - numeric(b, ["timestamp_unix"]),
+      );
+      $("trendEmpty").style.display = records.length ? "none" : "grid";
+      if (!records.length) return;
+      const margin = { top: 19, right: 44, bottom: 38, left: 39 };
+      const plotW = width - margin.left - margin.right;
+      const plotH = height - margin.top - margin.bottom;
+      if (plotW <= 20 || plotH <= 20) return;
+      const maxWidth = Math.max(.1, ...records.map((record) => numeric(record, ["max_width_mm", "max_width"]))) * 1.15;
+      const xAt = (index) => margin.left + (records.length === 1 ? plotW / 2 : index * plotW / (records.length - 1));
+      const yShi = (value) => margin.top + (1 - Math.max(0, Math.min(100, value)) / 100) * plotH;
+      const yWidth = (value) => margin.top + (1 - Math.max(0, value) / maxWidth) * plotH;
+      const text = getComputedStyle(document.documentElement).getPropertyValue("--muted");
+      const grid = getComputedStyle(document.documentElement).getPropertyValue("--line");
+      ctx.font = "9px Segoe UI, Arial, sans-serif";
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = grid;
+      ctx.fillStyle = text;
+      for (let tick = 0; tick <= 4; tick += 1) {
+        const y = margin.top + tick * plotH / 4;
+        ctx.beginPath();
+        ctx.moveTo(margin.left, y);
+        ctx.lineTo(width - margin.right, y);
+        ctx.stroke();
+        ctx.textAlign = "right";
+        ctx.fillText(String(100 - tick * 25), margin.left - 7, y + 3);
+        ctx.textAlign = "left";
+        ctx.fillText(fmt(maxWidth * tick / 4, 1), width - margin.right + 6, y + 3);
+      }
+      ctx.textAlign = "left";
+      ctx.fillStyle = text;
+      ctx.fillText("SHI", margin.left, 10);
+      ctx.textAlign = "right";
+      ctx.fillText("mm", width - margin.right, 10);
+      const labels = [...new Set([0, Math.floor((records.length - 1) / 2), records.length - 1])];
+      ctx.textAlign = "center";
+      labels.forEach((index) => ctx.fillText(dateLabel(records[index], true), xAt(index), height - 12));
+      const progress = reducedMotion ? 1 : Math.max(0, Math.min(1, state.chartProgress));
+      const visibleCount = Math.max(1, Math.ceil(records.length * progress));
+      const shown = records.slice(0, visibleCount);
+
+      function drawSeries(valueFor, yFor, color, enabled) {
+        if (!enabled) return;
+        const points = shown.map((record, index) => ({
+          x: xAt(index),
+          y: yFor(valueFor(record)),
+        }));
+        const gradient = ctx.createLinearGradient(0, margin.top, 0, margin.top + plotH);
+        gradient.addColorStop(0, color + "35");
+        gradient.addColorStop(1, color + "00");
+        ctx.beginPath();
+        points.forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
+        ctx.lineTo(points[points.length - 1].x, margin.top + plotH);
+        ctx.lineTo(points[0].x, margin.top + plotH);
+        ctx.closePath();
+        ctx.fillStyle = gradient;
+        ctx.fill();
+        ctx.beginPath();
+        points.forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+        points.forEach((point) => {
+          ctx.beginPath();
+          ctx.arc(point.x, point.y, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+        });
+      }
+      drawSeries((record) => numeric(record, ["shi_score"]), yShi, "#1e5eff", state.showShi);
+      drawSeries((record) => numeric(record, ["max_width_mm", "max_width"]), yWidth, "#a56af2", state.showWidth);
+      shown.forEach((record, index) => {
+        if (!isAlert(record)) return;
+        const pulse = .6 + .4 * Math.sin(now / 220);
+        ctx.beginPath();
+        ctx.arc(xAt(index), yWidth(numeric(record, ["max_width_mm", "max_width"])), 4 + pulse * 2, 0, Math.PI * 2);
+        ctx.fillStyle = "#cf293b";
+        ctx.shadowColor = "#cf293b";
+        ctx.shadowBlur = 8 + pulse * 5;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+      if (state.chartPointer !== null) {
+        const index = Math.max(0, Math.min(records.length - 1, Math.round((state.chartPointer.x - margin.left) / plotW * (records.length - 1))));
+        const record = records[index];
+        const x = xAt(index);
+        ctx.beginPath();
+        ctx.moveTo(x, margin.top);
+        ctx.lineTo(x, margin.top + plotH);
+        ctx.strokeStyle = text;
+        ctx.setLineDash([3, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const tooltip = $("trendTooltip");
+        tooltip.innerHTML = "";
+        const title = document.createElement("strong");
+        title.textContent = dateLabel(record);
+        const details = document.createElement("div");
+        details.textContent = `SHI ${pick(record, ["shi_score"], "—")} · Width ${pick(record, ["max_width_mm", "max_width"], "—")} mm`;
+        const zone = document.createElement("div");
+        zone.textContent = `${pick(record, ["zone_id"], "Unknown zone")}${isAlert(record) ? " · PROPAGATION ALERT" : ""}`;
+        tooltip.append(title, details, zone);
+        tooltip.style.left = `${Math.max(0, Math.min(width - 215, x + 12))}px`;
+        tooltip.style.top = "8px";
+        tooltip.classList.add("visible");
+      } else {
+        $("trendTooltip").classList.remove("visible");
+      }
+    }
+    function drawSeverityChart() {
+      const canvas = $("severityChart");
+      const { ctx, width, height } = canvasContext(canvas);
+      const records = state.records;
+      const counts = [0, 0, 0, 0];
+      records.forEach((record) => {
+        const cls = severityClass(severityName(record));
+        const index = cls === "safe" ? 0 : cls === "hairline" ? 1 : cls === "moderate" ? 2 : 3;
+        counts[index] += 1;
+      });
+      const total = records.length;
+      const centerX = width / 2;
+      const centerY = height / 2;
+      const radius = Math.min(width * .22, height * .38);
+      const lineWidth = Math.max(15, Math.min(25, radius * .32));
+      ctx.lineWidth = lineWidth;
+      ctx.lineCap = "butt";
+      if (!total) {
+        ctx.beginPath();
+        ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--line");
+        ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        let angle = -Math.PI / 2;
+        counts.forEach((count, index) => {
+          if (!count) return;
+          const next = angle + count / total * Math.PI * 2;
+          ctx.beginPath();
+          ctx.strokeStyle = severityColors[index];
+          ctx.arc(centerX, centerY, radius, angle, next);
+          ctx.stroke();
+          angle = next;
+        });
+      }
+      ctx.textAlign = "center";
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--ink");
+      ctx.font = "700 20px Segoe UI, Arial, sans-serif";
+      ctx.fillText(String(total), centerX, centerY + 1);
+      ctx.font = "9px Segoe UI, Arial, sans-serif";
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--muted");
+      ctx.fillText("SCANS", centerX, centerY + 16);
+    }
+    function drawZonesChart() {
+      const canvas = $("zonesChart");
+      const { ctx, width, height } = canvasContext(canvas);
+      const counts = new Map();
+      state.allRecords.forEach((record) => {
+        const zone = String(pick(record, ["zone_id"], "Unknown"));
+        counts.set(zone, (counts.get(zone) || 0) + 1);
+      });
+      const entries = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+      state.zoneBars = [];
+      if (!entries.length) {
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--muted");
+        ctx.font = "11px Segoe UI, Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("No zone data available", width / 2, height / 2);
+        return;
+      }
+      const margin = { top: 10, right: 25, bottom: 34, left: 33 };
+      const plotW = width - margin.left - margin.right;
+      const plotH = height - margin.top - margin.bottom;
+      const maxCount = Math.max(1, ...entries.map((entry) => entry[1]));
+      const gap = Math.min(16, plotW / entries.length * .22);
+      const barWidth = (plotW - gap * (entries.length - 1)) / entries.length;
+      const grid = getComputedStyle(document.documentElement).getPropertyValue("--line");
+      const muted = getComputedStyle(document.documentElement).getPropertyValue("--muted");
+      ctx.font = "9px Segoe UI, Arial, sans-serif";
+      ctx.textAlign = "center";
+      entries.forEach(([zone, count], index) => {
+        const x = margin.left + index * (barWidth + gap);
+        const barHeight = count / maxCount * (plotH - 12);
+        const y = margin.top + plotH - barHeight;
+        ctx.beginPath();
+        ctx.moveTo(x, margin.top + plotH);
+        ctx.lineTo(x, margin.top);
+        ctx.strokeStyle = grid;
+        ctx.stroke();
+        const gradient = ctx.createLinearGradient(x, y, x, margin.top + plotH);
+        gradient.addColorStop(0, "#38bdf8");
+        gradient.addColorStop(1, "#1e5eff");
+        ctx.fillStyle = gradient;
+        ctx.fillRect(x, y, barWidth, barHeight);
+        ctx.fillStyle = muted;
+        ctx.fillText(String(count), x + barWidth / 2, Math.max(9, y - 4));
+        const label = zone.length > 10 ? zone.slice(0, 9) + "…" : zone;
+        ctx.save();
+        ctx.translate(x + barWidth / 2, height - 7);
+        ctx.rotate(-.25);
+        ctx.fillText(label, 0, 0);
+        ctx.restore();
+        state.zoneBars.push({ x, y, width: barWidth, height: barHeight, zone });
+      });
+    }
+    function renderCharts(animate = false) {
+      state.chartProgress = animate && !reducedMotion ? 0 : 1;
+      state.chartStarted = performance.now();
+      drawTrendChart();
+      drawSeverityChart();
+      drawZonesChart();
+    }
+    function renderAll() {
+      state.records = state.zoneFilter
+        ? state.allRecords.filter((record) => String(pick(record, ["zone_id"], "")) === state.zoneFilter)
+        : state.allRecords.slice();
+      state.records.sort((a, b) => numeric(a, ["timestamp_unix"]) - numeric(b, ["timestamp_unix"]) ||
+        numeric(a, ["id"]) - numeric(b, ["id"]));
+      const selected = state.selectedHistoryId === null
+        ? null
+        : state.records.find((record) => String(record.id) === String(state.selectedHistoryId));
+      if (selected) renderKpis(selected);
+      else if (state.records.length) {
+        state.selectedHistoryId = null;
+        renderKpis(state.records[state.records.length - 1]);
+      }
+      renderTable();
+      renderCharts(true);
+      $("lastUpdated").textContent = `Updated ${new Date().toLocaleTimeString()}`;
+    }
+    async function loadHistory(showError = false) {
+      try {
+        const response = await fetch("/api/history", { cache: "no-store" });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || `History request failed (${response.status})`);
+        state.zones = Array.isArray(payload.zones) ? payload.zones : [];
+        state.allRecords = Array.isArray(payload.records) ? payload.records : [];
+        populateZones(state.zones);
+        state.zoneFilter = $("zoneFilter").value;
+        setBackend(true, "C++17 OpenCV DNN + SQLite");
+        renderAll();
+      } catch (error) {
+        setBackend(false, "Backend offline");
+        if (showError) toast(error.message, "error");
+        $("recordCount").textContent = "History unavailable";
+      }
+    }
+    function showImage(image, url) {
+      image.onload = () => {
+        $("compareEmpty").style.display = "none";
+        $("imageDimensions").textContent = `${image.naturalWidth} × ${image.naturalHeight} px`;
+      };
+      image.onerror = () => {
+        if (!image.src) return;
+        $("imageDimensions").textContent = "Image could not be loaded";
+      };
+      image.src = url;
+    }
+    function setCompareSplit(value) {
+      $("compareStage").style.setProperty("--split", `${value}%`);
+    }
+    async function prepareImageForUpload(file) {
+      const objectUrl = URL.createObjectURL(file);
+      const image = new Image();
+      try {
+        await new Promise((resolve, reject) => {
+          image.onload = resolve;
+          image.onerror = () => reject(new Error("The selected image could not be decoded."));
+          image.src = objectUrl;
+        });
+        if (!image.naturalWidth || !image.naturalHeight) {
+          throw new Error("The selected image has invalid dimensions.");
+        }
+
+        let scale = Math.min(1, 1280 / image.naturalWidth, 1280 / image.naturalHeight);
+        let dataUrl = "";
+        for (let attempt = 0; attempt < 8; attempt += 1) {
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+          const context = canvas.getContext("2d", { alpha: false });
+          if (!context) throw new Error("Canvas image preparation is unavailable.");
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
+          dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+          canvas.width = 0;
+          canvas.height = 0;
+          if (dataUrl.length <= 4000000) break;
+          scale *= 0.75;
+        }
+        if (dataUrl.length > 4000000) {
+          throw new Error("The image is still too large after resizing. Choose a smaller image.");
+        }
+        return {
+          filename: `${file.name.replace(/\.[^.]+$/, "")}.jpg`,
+          imageBase64: dataUrl.slice(dataUrl.indexOf(",") + 1),
+        };
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    }
+    function chooseFile(file) {
+      if (!file) return;
+      const extension = file.name.split(".").pop().toLowerCase();
+      if (!["jpg", "jpeg", "png", "bmp"].includes(extension)) {
+        toast("Choose a JPG, PNG, or BMP image.", "error");
+        return;
+      }
+      state.selectedFile = file;
+      $("selectedName").textContent = file.name;
+      const preview = $("filePreview");
+      if (activeUploadUrl) URL.revokeObjectURL(activeUploadUrl);
+      activeUploadUrl = URL.createObjectURL(file);
+      preview.src = activeUploadUrl;
+      preview.classList.add("visible");
+      $("formError").textContent = "";
+      showImage($("inputImage"), activeUploadUrl);
+    }
+    async function runAnalysis(event) {
+      event.preventDefault();
+      if (!state.selectedFile) {
+        $("formError").textContent = "Select or drop an inspection image before starting analysis.";
+        return;
+      }
+      const zone = $("zoneId").value.trim();
+      const gsd = Number($("gsd").value);
+      const threshold = Number($("rateThreshold").value);
+      if (!zone || !Number.isFinite(gsd) || gsd <= 0 || !Number.isFinite(threshold) || threshold < 0) {
+        $("formError").textContent = "Enter a zone ID, a positive GSD, and a non-negative rate threshold.";
+        return;
+      }
+
+      const button = $("analyzeButton");
+      const panel = $("viewerPanel");
+      const started = performance.now();
+      button.disabled = true;
+      button.classList.add("loading");
+      panel.classList.add("scanning");
+      $("analyzeButtonText").textContent = "Analyzing…";
+      $("formError").textContent = "";
+      $("stepText").textContent = "Uploading image…";
+      let phase = 0;
+      const stepTimer = window.setInterval(() => {
+        const elapsed = performance.now() - started;
+        const nextPhase = elapsed > 2300 ? 2 : elapsed > 600 ? 1 : 0;
+        if (nextPhase !== phase) {
+          phase = nextPhase;
+          $("stepText").textContent = phase === 1
+            ? "Running C++ OpenCV DNN…"
+            : "Writing inspection to SQLite…";
+        }
+      }, 350);
+      try {
+        const preparedImage = await prepareImageForUpload(state.selectedFile);
+        const payload = {
+          filename: preparedImage.filename,
+          image_base64: preparedImage.imageBase64,
+          zone_id: zone,
+          gsd,
+          rate_threshold: threshold,
+        };
+        $("stepText").textContent = "Running C++ OpenCV DNN…";
+        const response = await fetch("/api/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const result = await response.json();
+        if (!response.ok || result.status !== "ok") {
+          throw new Error(result.error || result.cli_output || `Analysis failed (${response.status})`);
+        }
+        $("stepText").textContent = "Done · logged to local SQLite.";
+        state.selectedHistoryId = String(result.record.id);
+        renderKpis(result.record);
+        const now = Date.now();
+        showImage($("inputImage"), `${result.input_url}&v=${now}`);
+        showImage($("outputImage"), `${result.output_url}&v=${now}`);
+        $("compareEmpty").style.display = "none";
+        if (![...$("zoneFilter").options].some((option) => option.value === zone)) {
+          $("zoneFilter").add(new Option(zone, zone));
+        }
+        $("zoneFilter").value = zone;
+        state.zoneFilter = zone;
+        state.crackUntil = performance.now() + 4200;
+        state.crackColor = severityColor(result.record);
+        await loadHistory();
+        toast(`Analysis complete for ${zone}. Inspection saved.`, "success");
+      } catch (error) {
+        $("stepText").textContent = "Analysis could not be completed.";
+        $("formError").textContent = error.message;
+        toast(error.message, "error");
+      } finally {
+        window.clearInterval(stepTimer);
+        button.disabled = false;
+        button.classList.remove("loading");
+        panel.classList.remove("scanning");
+        $("analyzeButtonText").textContent = "Run C++ SHM Analysis";
+      }
+    }
+
+    function projectPoint(point, yaw, pitch, width, height) {
+      const [x, y, z] = point;
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const rx = x * cy - z * sy;
+      const rz = x * sy + z * cy;
+      const ry = y * cp - rz * sp;
+      const depth = y * sp + rz * cp;
+      const camera = 8.3;
+      const scale = 325 / Math.max(2.2, camera - depth);
+      return [width * .71 + rx * scale, height * .51 - ry * scale, depth];
+    }
+    function drawDam(now) {
+      const canvas = $("damCanvas");
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 5 || rect.height < 5) return;
+      const ratio = Math.min(2, window.devicePixelRatio || 1);
+      const width = rect.width, height = rect.height;
+      if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
+        canvas.width = Math.round(width * ratio);
+        canvas.height = Math.round(height * ratio);
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      const dark = document.documentElement.dataset.theme === "dark";
+      const yaw = now * .00012 + state.damPointerX * .16;
+      const pitch = -.09 + state.damPointerY * .1;
+      const wire = dark ? "rgba(107,190,255,.48)" : "rgba(30,94,255,.42)";
+      const faint = dark ? "rgba(116,208,255,.19)" : "rgba(27,113,196,.19)";
+
+      function point(u, v, side = 0) {
+        const x = u * 3.45;
+        const y = (v - .5) * 2.3;
+        const arch = .62 * (1 - u * u);
+        return [x, y, arch - side * .24];
+      }
+      function line(points, color, lineWidth = 1) {
+        ctx.beginPath();
+        points.forEach((item, index) => {
+          const projected = projectPoint(item, yaw, pitch, width, height);
+          if (index) ctx.lineTo(projected[0], projected[1]);
+          else ctx.moveTo(projected[0], projected[1]);
+        });
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+      }
+      for (let row = 0; row <= 10; row += 1) {
+        const v = row / 10;
+        const points = [];
+        for (let col = 0; col <= 28; col += 1) points.push(point(-1 + col / 14, v));
+        line(points, row === 0 || row === 10 ? wire : faint, row % 5 === 0 ? 1.15 : .75);
+      }
+      for (let col = 0; col <= 14; col += 1) {
+        const u = -1 + col / 7;
+        const points = [];
+        for (let row = 0; row <= 18; row += 1) points.push(point(u, row / 18));
+        line(points, col % 2 === 0 ? wire : faint, col % 2 === 0 ? .9 : .65);
+      }
+      [-1, 1].forEach((u) => {
+        line([point(u, 0), point(u, 1), point(u, 1, 1), point(u, 0, 1), point(u, 0)], wire, 1);
+      });
+      line([point(-1, .02), point(1, .02)], wire, 1.2);
+      line([point(-1, .98), point(1, .98)], wire, 1.2);
+
+      const waterY = -.82;
+      for (let row = 0; row < 7; row += 1) {
+        const z = -1.7 + row * .38;
+        const points = [];
+        for (let col = 0; col <= 32; col += 1) {
+          const x = -5 + col / 3.2;
+          const wave = Math.sin(x * 1.3 + now * .0014 + row) * .045;
+          points.push([x, waterY + wave, z]);
+        }
+        line(points, row === 2 ? "rgba(56,189,248,.45)" : faint, .75);
+      }
+      for (let col = 0; col <= 14; col += 1) {
+        const x = -4.8 + col * .69;
+        line([[x, waterY, -1.75], [x, waterY, .7]], faint, .6);
+      }
+
+      for (let i = 0; i < 28; i += 1) {
+        const seed = i * 91.73;
+        const px = (Math.sin(seed) * .5 + .5) * width;
+        const py = (Math.cos(seed * .73 + now * .00022) * .5 + .5) * height;
+        const radius = .6 + (i % 3) * .35;
+        ctx.beginPath();
+        ctx.arc(px, py, radius, 0, Math.PI * 2);
+        ctx.fillStyle = dark ? "rgba(136,218,255,.57)" : "rgba(30,94,255,.35)";
+        ctx.fill();
+      }
+
+      if (now < state.crackUntil) {
+        const pulse = .6 + .4 * Math.sin(now / 90);
+        const crackPoints = [];
+        for (let i = 0; i <= 12; i += 1) {
+          const v = .15 + i * .052;
+          const u = .08 + Math.sin(i * 1.7) * .035;
+          crackPoints.push(point(u, v, -.015));
+        }
+        ctx.save();
+        ctx.shadowColor = state.crackColor;
+        ctx.shadowBlur = 8 + pulse * 18;
+        line(crackPoints, state.crackColor, 2.3 + pulse);
+        ctx.restore();
+      }
+    }
+    function animationLoop(now) {
+      if (document.hidden) {
+        state.animationFrame = 0;
+        return;
+      }
+      if (now - state.lastDamFrame > (reducedMotion ? 300 : 14)) {
+        drawDam(now);
+        state.lastDamFrame = now;
+      }
+      if (state.chartProgress < 1 && !reducedMotion) {
+        state.chartProgress = Math.min(1, (now - state.chartStarted) / 900);
+        drawTrendChart(now);
+      } else if (state.chartPointer !== null || (state.records.some(isAlert) && now - state.chartPulseAt > 70)) {
+        drawTrendChart(now);
+        state.chartPulseAt = now;
+      }
+      if (now < state.crackUntil) drawDam(now);
+      state.animationFrame = requestAnimationFrame(animationLoop);
+    }
+    function startAnimation() {
+      if (!state.animationFrame && !document.hidden) state.animationFrame = requestAnimationFrame(animationLoop);
+    }
+
+    $("analysisForm").addEventListener("submit", runAnalysis);
+    document.querySelectorAll(".tilt-card").forEach((card) => {
+      if (reducedMotion) return;
+      card.addEventListener("pointermove", (event) => {
+        const rect = card.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width;
+        const y = (event.clientY - rect.top) / rect.height;
+        const rotateY = (x - .5) * 8;
+        const rotateX = (.5 - y) * 8;
+        card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+      });
+      card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+    });
+    document.querySelector(".hero").addEventListener("pointermove", (event) => {
+      const rect = event.currentTarget.getBoundingClientRect();
+      state.damPointerX = ((event.clientX - rect.left) / rect.width - .5) * 2;
+      state.damPointerY = ((event.clientY - rect.top) / rect.height - .5) * 2;
+    });
+    document.querySelector(".hero").addEventListener("pointerleave", () => {
+      state.damPointerX = 0;
+      state.damPointerY = 0;
+    });
+    $("imageFile").addEventListener("change", (event) => chooseFile(event.target.files[0]));
+    $("dropZone").addEventListener("dragover", (event) => {
+      event.preventDefault();
+      $("dropZone").classList.add("dragover");
+    });
+    $("dropZone").addEventListener("dragleave", () => $("dropZone").classList.remove("dragover"));
+    $("dropZone").addEventListener("drop", (event) => {
+      event.preventDefault();
+      $("dropZone").classList.remove("dragover");
+      chooseFile(event.dataTransfer.files[0]);
+    });
+    $("zoneFilter").addEventListener("change", () => {
+      state.zoneFilter = $("zoneFilter").value;
+      state.selectedHistoryId = null;
+      renderAll();
+    });
+    $("historySearch").addEventListener("input", (event) => {
+      state.search = event.target.value;
+      renderTable();
+    });
+    document.querySelectorAll("th button[data-sort]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const key = button.dataset.sort;
+        state.sortDirection = state.sortKey === key ? state.sortDirection * -1 : -1;
+        state.sortKey = key;
+        renderTable();
+      });
+    });
+    document.querySelectorAll(".legend-toggle").forEach((button) => {
+      button.addEventListener("click", () => {
+        const series = button.dataset.series;
+        if (series === "shi") state.showShi = !state.showShi;
+        if (series === "width") state.showWidth = !state.showWidth;
+        button.setAttribute("aria-pressed", String(series === "shi" ? state.showShi : state.showWidth));
+        drawTrendChart();
+      });
+    });
+    $("trendChart").addEventListener("pointermove", (event) => {
+      const rect = event.currentTarget.getBoundingClientRect();
+      state.chartPointer = { x: event.clientX - rect.left };
+      drawTrendChart();
+    });
+    $("trendChart").addEventListener("pointerleave", () => {
+      state.chartPointer = null;
+      $("trendTooltip").classList.remove("visible");
+      drawTrendChart();
+    });
+    $("zonesChart").addEventListener("click", (event) => {
+      const rect = event.currentTarget.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      const bar = (state.zoneBars || []).find((item) => x >= item.x && x <= item.x + item.width && y >= item.y);
+      if (bar) {
+        $("zoneFilter").value = bar.zone;
+        state.zoneFilter = bar.zone;
+        state.selectedHistoryId = null;
+        renderAll();
+      }
+    });
+    $("compareRange").addEventListener("input", (event) => setCompareSplit(event.target.value));
+    $("compareStage").addEventListener("wheel", (event) => {
+      event.preventDefault();
+      state.zoom = Math.max(1, Math.min(3, state.zoom + (event.deltaY < 0 ? .12 : -.12)));
+      $("compareStage").style.setProperty("--zoom", state.zoom.toFixed(2));
+    }, { passive: false });
+    $("resetZoom").addEventListener("click", () => {
+      state.zoom = 1;
+      $("compareStage").style.setProperty("--zoom", "1");
+    });
+    function openLightbox() {
+      const outputLoaded = Boolean($("outputImage").getAttribute("src"));
+      const inputLoaded = Boolean($("inputImage").getAttribute("src"));
+      const image = outputLoaded ? $("outputImage") : $("inputImage");
+      if (!outputLoaded && !inputLoaded) {
+        toast("Load an inspection image before opening fullscreen.", "error");
+        return;
+      }
+      $("lightboxTitle").textContent = image === $("outputImage") ? "Annotated SHM output" : "Original inspection image";
+      $("lightboxImage").src = image.src;
+      $("lightbox").showModal();
+    }
+    $("openLightbox").addEventListener("click", openLightbox);
+    $("compareStage").addEventListener("dblclick", openLightbox);
+    $("closeLightbox").addEventListener("click", () => $("lightbox").close());
+    $("lightbox").addEventListener("click", (event) => {
+      if (event.target === $("lightbox")) $("lightbox").close();
+    });
+    $("themeToggle").addEventListener("click", () => {
+      const root = document.documentElement;
+      const dark = root.dataset.theme !== "dark";
+      root.dataset.theme = dark ? "dark" : "light";
+      $("themeToggle").textContent = dark ? "☀" : "☾";
+      $("themeToggle").setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+      drawGauge(Number($("shiGauge").dataset.value || 0), $("severityBadge").textContent);
+      drawTrendChart();
+      drawSeverityChart();
+      drawZonesChart();
+      drawDam(performance.now());
+    });
+    window.addEventListener("resize", () => {
+      drawGauge(Number($("shiGauge").dataset.value || 0), $("severityBadge").textContent);
+      renderCharts(false);
+      drawDam(performance.now());
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && state.animationFrame) {
+        cancelAnimationFrame(state.animationFrame);
+        state.animationFrame = 0;
+      } else {
+        startAnimation();
+      }
+    });
+
+    state.zoneFilter = $("zoneFilter").value;
+    drawGauge(0, "SAFE");
+    loadHistory(true);
+    startAnimation();
+    window.setInterval(() => loadHistory(false), 15000);
+  </script>
+</body>
+</html>

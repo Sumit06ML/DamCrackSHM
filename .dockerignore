@@ -1,0 +1,10 @@
+build/
+uploads/
+.vscode/
+__pycache__/
+*.db
+*.db-shm
+*.db-wal
+.web_analysis.lock
+.git/
+output_shm.jpg
