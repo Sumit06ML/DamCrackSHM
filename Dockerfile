@@ -11,8 +11,7 @@ RUN apt-get update \
 
 WORKDIR /app
 
-RUN mkdir -p /tmp/damcrackshm \
-    && ln -s /tmp/damcrackshm /app/data
+RUN mkdir -p /app/data /app/uploads /tmp/damcrackshm
 
 COPY CMakeLists.txt ./
 COPY include/ ./include/

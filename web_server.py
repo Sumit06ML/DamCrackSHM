@@ -548,9 +548,8 @@ def main():
         )
     if not os.path.isdir(WEB_ROOT):
         raise RuntimeError("Web directory not found: " + WEB_ROOT)
-    os.makedirs(RUNTIME_ROOT, exist_ok=True)
-    os.makedirs(DATA_ROOT, exist_ok=True)
-    os.makedirs(UPLOADS_ROOT, exist_ok=True)
+    for directory in (RUNTIME_ROOT, DATA_ROOT, UPLOADS_ROOT):
+        os.makedirs(os.path.realpath(directory), exist_ok=True)
 
     port = int(os.environ.get("PORT", 80 if os.environ.get("VERCEL") else 8000))
     server = ThreadingHTTPServer(("0.0.0.0", port), DashboardHandler)
