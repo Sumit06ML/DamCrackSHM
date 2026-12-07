@@ -183,6 +183,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Permissions-Policy", "camera=(self)")
         self.send_header("X-Content-Type-Options", "nosniff")
         super().end_headers()
 
