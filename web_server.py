@@ -65,6 +65,7 @@ CONTENT_TYPES = {
     ".json": "application/json; charset=utf-8",
     ".png": "image/png",
     ".svg": "image/svg+xml",
+    ".webp": "image/webp",
 }
 
 
@@ -507,12 +508,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         extension = os.path.splitext(requested_path)[1].lower()
         content_type = CONTENT_TYPES.get(extension, "application/octet-stream")
-        cache_control = (
-            "no-store"
-            if os.path.basename(requested_path).lower()
-            in {"latest_input.jpg", "latest_output.jpg"}
-            else "no-cache"
-        )
+        basename = os.path.basename(requested_path).lower()
+        if basename in {"latest_input.jpg", "latest_output.jpg"}:
+            cache_control = "no-store"
+        elif basename.startswith("dam-hero-bg."):
+            cache_control = "public, max-age=86400"
+        else:
+            cache_control = "no-cache"
         try:
             with open(requested_path, "rb") as file_handle:
                 body = file_handle.read()

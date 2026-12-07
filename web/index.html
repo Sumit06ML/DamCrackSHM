@@ -161,23 +161,36 @@
       isolation: isolate;
     }
     html[data-theme="dark"] .hero { background: linear-gradient(117deg, #0d2147, #123269 54%, #075072); }
-    #damCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .hero-canvas-layer { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
+    #damCanvas { position: relative; z-index: 2; display: block; width: 100%; height: 100%; pointer-events: auto; }
     .hero::after {
       position: absolute;
-      z-index: -1;
+      z-index: 1;
       inset: 0;
-      background: linear-gradient(90deg, rgba(244,248,255,.94) 0%, rgba(244,248,255,.81) 36%, rgba(244,248,255,.02) 80%);
+      background: linear-gradient(90deg, rgba(248, 251, 255, 0.92) 0%, rgba(248, 251, 255, 0.78) 42%, rgba(248, 251, 255, 0.15) 75%, rgba(248, 251, 255, 0.05) 100%);
       content: "";
       pointer-events: none;
     }
-    html[data-theme="dark"] .hero::after { background: linear-gradient(90deg, rgba(8,20,43,.93) 0%, rgba(8,20,43,.78) 36%, rgba(8,20,43,.06) 80%); }
-    .hero-copy { position: relative; z-index: 2; max-width: 560px; padding: 43px 45px; pointer-events: none; }
-    .eyebrow { color: var(--blue); font-size: 10px; font-weight: 800; letter-spacing: .19em; text-transform: uppercase; }
-    .hero h2 { margin: 11px 0 9px; font-size: clamp(28px, 4vw, 44px); letter-spacing: -.05em; line-height: 1.04; }
-    .hero p { max-width: 460px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .hero::before {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      background-image: var(--hero-photo, none);
+      background-size: cover;
+      background-position: center 45%;
+      opacity: 0.8;
+      content: "";
+      pointer-events: none;
+    }
+    html[data-theme="dark"] .hero::after { background: linear-gradient(90deg, rgba(10, 18, 32, 0.92) 0%, rgba(10, 18, 32, 0.76) 42%, rgba(10, 18, 32, 0.18) 75%, rgba(10, 18, 32, 0.08) 100%); }
+    .hero-copy { position: relative; z-index: 3; max-width: 560px; padding: 43px 45px; pointer-events: none; }
+    .eyebrow { color: var(--blue); font-size: 10px; font-weight: 800; letter-spacing: .19em; text-transform: uppercase; text-shadow: 0 1px 2px rgba(255,255,255,.8); }
+    .hero h2 { margin: 11px 0 9px; font-size: clamp(28px, 4vw, 44px); letter-spacing: -.05em; line-height: 1.04; text-shadow: 0 1px 1px rgba(255,255,255,.92), 0 2px 7px rgba(10,18,32,.18); }
+    .hero p { max-width: 460px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; text-shadow: 0 1px 2px rgba(255,255,255,.85), 0 1px 4px rgba(10,18,32,.12); }
     .hero-meta { display: flex; gap: 9px; margin-top: 20px; flex-wrap: wrap; }
-    .hero-chip { padding: 7px 10px; border: 1px solid rgba(30,94,255,.18); border-radius: 99px; color: var(--blue); background: rgba(255,255,255,.56); font-size: 10px; font-weight: 700; }
+    .hero-chip { padding: 7px 10px; border: 1px solid rgba(30,94,255,.18); border-radius: 99px; color: var(--blue); background: rgba(255,255,255,.56); font-size: 10px; font-weight: 700; text-shadow: 0 1px 2px rgba(255,255,255,.8); }
     html[data-theme="dark"] .hero-chip { background: rgba(12,30,61,.64); }
+    html[data-theme="dark"] .hero .eyebrow, html[data-theme="dark"] .hero h2, html[data-theme="dark"] .hero p, html[data-theme="dark"] .hero .hero-chip { text-shadow: 0 1px 3px rgba(0,0,0,.65), 0 2px 8px rgba(0,0,0,.4); }
 
     main { padding-top: 24px; }
     .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin: 0 0 13px; }
@@ -444,8 +457,6 @@
       .status-pill { order: 4; }
       .hero { min-height: 260px; margin-top: 15px; }
       .hero-copy { max-width: 440px; padding: 34px 25px; }
-      .hero::after { background: linear-gradient(90deg, rgba(244,248,255,.95), rgba(244,248,255,.72) 58%, rgba(244,248,255,.1)); }
-      html[data-theme="dark"] .hero::after { background: linear-gradient(90deg, rgba(8,20,43,.95), rgba(8,20,43,.74) 58%, rgba(8,20,43,.12)); }
       .control-layout { grid-template-columns: 1fr; }
       .control-fields { grid-column: 1; }
       .drop-zone { min-height: 145px; }
@@ -516,7 +527,9 @@
     </header>
 
     <section class="hero" aria-label="Animated 3D dam overview">
-      <canvas id="damCanvas" aria-label="Animated wireframe dam with water and structural grid"></canvas>
+      <div class="hero-canvas-layer">
+        <canvas id="damCanvas" aria-label="Animated wireframe dam with water and structural grid"></canvas>
+      </div>
       <div class="hero-copy">
         <div class="eyebrow">Structural intelligence · live zone telemetry</div>
         <h2>See the structure.<br>Understand the change.</h2>
@@ -1826,6 +1839,17 @@
     function startAnimation() {
       if (!state.animationFrame && !document.hidden) state.animationFrame = requestAnimationFrame(animationLoop);
     }
+    function loadHeroBackground(candidates = ["/dam-hero-bg.jpg", "/dam-hero-bg.png"]) {
+      const hero = document.querySelector(".hero");
+      function tryCandidate(index) {
+        if (index >= candidates.length) return;
+        const image = new Image();
+        image.onload = () => hero.style.setProperty("--hero-photo", `url("${candidates[index]}")`);
+        image.onerror = () => tryCandidate(index + 1);
+        image.src = candidates[index];
+      }
+      tryCandidate(0);
+    }
 
     $("analysisForm").addEventListener("submit", runAnalysis);
     $("cameraToggle").addEventListener("click", () => {
@@ -1995,6 +2019,7 @@
 
     state.zoneFilter = $("zoneFilter").value;
     drawGauge(0, "SAFE");
+    loadHeroBackground();
     updateCameraHud();
     updateMonitorStats("");
     loadHistory(true);
